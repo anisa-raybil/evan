@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evan Lee — A New Chapter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --bg-secondary: #111827;
+      --fg: #f4f1eb;
+      --fg-muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-soft: #60a5fa;
+      --gold: #d4a574;
+      --gold-soft: #e8c9a8;
+      --card: rgba(17, 24, 39, 0.7);
+      --border: rgba(255, 255, 255, 0.08);
+      --glow: rgba(59, 130, 246, 0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    .font-display { font-family: 'Cormorant Garamond', serif; }
+
+    /* Background atmosphere */
+    .bg-atmosphere {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    .bg-atmosphere::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background:
+        radial-gradient(ellipse 800px 600px at 20% 20%, rgba(59, 130, 246, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse 600px 800px at 80% 80%, rgba(212, 165, 116, 0.05) 0%, transparent 50%),
+        radial-gradient(ellipse 400px 400px at 50% 50%, rgba(59, 130, 246, 0.03) 0%, transparent 50%);
+      animation: float 30s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      33% { transform: translate(30px, -30px) rotate(1deg); }
+      66% { transform: translate(-20px, 20px) rotate(-1deg); }
+    }
+
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    /* Navigation */
+    .nav-blur {
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .nav-link {
+      position: relative;
+      padding: 0.5rem 0;
+      color: var(--fg-muted);
+      transition: color 0.3s ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 1px;
+      background: var(--gold);
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover { color: var(--fg); }
+    .nav-link:hover::after { width: 100%; }
+
+    /* Hero */
+    .hero-title {
+      font-size: clamp(4rem, 15vw, 12rem);
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      line-height: 0.9;
+      background: linear-gradient(135deg, var(--fg) 0%, var(--fg-muted) 50%, var(--gold-soft) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-line {
+      position: absolute;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+      opacity: 0.3;
+    }
+
+    .hero-image-container {
+      position: relative;
+      width: 280px;
+      height: 380px;
+    }
+
+    .hero-image-frame {
+      position: absolute;
+      inset: 0;
+      border: 1px solid var(--gold);
+      opacity: 0.3;
+      transform: translate(12px, 12px);
+      transition: transform 0.4s ease;
+    }
+
+    .hero-image-container:hover .hero-image-frame {
+      transform: translate(16px, 16px);
+    }
+
+    .hero-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(30%) contrast(1.1);
+      transition: filter 0.4s ease;
+    }
+
+    .hero-image-container:hover .hero-image {
+      filter: grayscale(0%) contrast(1.05);
+    }
+
+    .scroll-indicator { animation: bounce 2s ease-in-out infinite; }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(10px); }
+    }
+
+    /* Timeline */
+    .timeline-line {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1px;
+      height: 100%;
+      background: linear-gradient(to bottom, transparent, var(--border), var(--gold), var(--border), transparent);
+    }
+
+    @media (max-width: 768px) {
+      .timeline-line { left: 20px; }
+    }
+
+    .timeline-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2px solid var(--gold);
+      position: relative;
+      z-index: 2;
+      transition: all 0.3s ease;
+    }
+
+    .timeline-item:hover .timeline-dot {
+      background: var(--gold);
+      box-shadow: 0 0 20px var(--gold);
+    }
+
+    .timeline-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      transition: all 0.4s ease;
+    }
+
+    .timeline-card:hover {
+      border-color: rgba(212, 165, 116, 0.3);
+      transform: translateY(-4px);
+    }
+
+    .timeline-image {
+      width: 80px; height: 80px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+    }
+
+    .timeline-card:hover .timeline-image { border-color: var(--gold); }
+
+    /* ========== GALLERY — FIXED ========== */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    @media (max-width: 768px) {
+      .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 4px;
+      }
+    }
+
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 3 / 4;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      transition: border-color 0.4s ease;
+    }
+
+    .gallery-item::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(10, 14, 23, 0.95) 0%,
+        rgba(10, 14, 23, 0.4) 35%,
+        rgba(10, 14, 23, 0.0) 60%
+      );
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      z-index: 1;
+    }
+
+    .gallery-item:hover::before { opacity: 1; }
+
+    .gallery-item:hover {
+      border-color: var(--gold);
+    }
+
+    .gallery-item:hover .gallery-caption {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .gallery-item:hover .gallery-image {
+      transform: scale(1.06);
+    }
+
+    .gallery-image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      transition: transform 0.6s ease;
+    }
+
+    .gallery-caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 1.25rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.4s ease;
+      z-index: 2;
+    }
+
+    /* ========== END GALLERY FIX ========== */
+
+    /* Music cards */
+    .music-card {
+      background: linear-gradient(135deg, var(--card) 0%, rgba(59, 130, 246, 0.05) 100%);
+      border: 1px solid var(--border);
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .music-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+      transition: left 0.6s ease;
+    }
+
+    .music-card:hover::before { left: 100%; }
+
+    .music-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 1rem 2rem;
+      font-size: 0.875rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.3s ease;
+      z-index: -1;
+    }
+
+    .btn-primary:hover::before {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    .btn-primary:hover { color: var(--bg); }
+
+    .btn-primary:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+    .reveal-delay-5 { transition-delay: 0.5s; }
+    .reveal-delay-6 { transition-delay: 0.6s; }
+
+    .quote-mark {
+      font-size: 8rem;
+      line-height: 0;
+      color: var(--gold);
+      opacity: 0.2;
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    /* Tabs */
+    .tab-btn {
+      padding: 0.75rem 1.5rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--fg-muted);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.875rem;
+    }
+
+    .tab-btn.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--bg);
+    }
+
+    .tab-btn:hover:not(.active) {
+      border-color: var(--gold);
+      color: var(--fg);
+    }
+
+    /* Particles */
+    .particle {
+      position: absolute;
+      width: 2px; height: 2px;
+      background: var(--gold);
+      border-radius: 50%;
+      opacity: 0.3;
+      animation: particle-float 20s linear infinite;
+    }
+
+    @keyframes particle-float {
+      0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+      10% { opacity: 0.3; }
+      90% { opacity: 0.3; }
+      100% { transform: translateY(-100vh) translateX(100px); opacity: 0; }
+    }
+
+    /* Letter */
+    .letter-paper {
+      background: linear-gradient(135deg, rgba(244, 241, 235, 0.03) 0%, rgba(212, 165, 116, 0.03) 100%);
+      border: 1px solid rgba(212, 165, 116, 0.2);
+      position: relative;
+    }
+
+    .letter-paper::before {
+      content: '';
+      position: absolute;
+      top: 2rem; left: 2rem; right: 2rem;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212, 165, 116, 0.3), transparent);
+    }
+
+    .about-image-wrapper { position: relative; }
+
+    .about-image-wrapper::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border: 1px solid rgba(212, 165, 116, 0.2);
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    *:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 23, 0.95);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-content {
+      max-width: 90vw;
+      max-height: 90vh;
+      position: relative;
+    }
+
+    .modal-image {
+      max-width: 100%;
+      max-height: 85vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: -40px; right: 0;
+      width: 32px; height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--fg-muted);
+      transition: color 0.3s ease;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .modal-close:hover { color: var(--fg); }
+  </style>
+</head>
+<body>
+  <div class="bg-atmosphere"></div>
+  <div class="noise-overlay"></div>
+  <div id="particles" class="fixed inset-0 pointer-events-none z-0"></div>
+
+  <!-- Modal -->
+  <div id="modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="modal-content">
+      <button class="modal-close" aria-label="Close">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <img id="modal-image" class="modal-image" src="" alt="Gallery image">
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="fixed top-0 left-0 right-0 z-50 nav-blur bg-[rgba(10,14,23,0.8)]">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="#home" class="font-display text-xl tracking-wide" style="color: var(--gold);">EVAN</a>
+      <div class="hidden md:flex items-center gap-8 text-sm">
+        <a href="#about" class="nav-link">About</a>
+        <a href="#journey" class="nav-link">Journey</a>
+        <a href="#music" class="nav-link">Music</a>
+        <a href="#gallery" class="nav-link">Gallery</a>
+        <a href="#letter" class="nav-link">Letter</a>
+      </div>
+      <button id="mobile-menu-btn" class="md:hidden p-2" aria-label="Menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div id="mobile-menu" class="hidden md:hidden bg-[rgba(10,14,23,0.95)] border-t border-[rgba(255,255,255,0.05)]">
+      <div class="flex flex-col p-6 gap-4">
+        <a href="#about" class="nav-link">About</a>
+        <a href="#journey" class="nav-link">Journey</a>
+        <a href="#music" class="nav-link">Music</a>
+        <a href="#gallery" class="nav-link">Gallery</a>
+        <a href="#letter" class="nav-link">Letter</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section id="home" class="min-h-screen flex items-center justify-center relative px-6 py-24">
+    <div class="hero-line hidden md:block" style="height: 200px; top: 0; left: 20%;"></div>
+    <div class="hero-line hidden md:block" style="height: 200px; bottom: 0; right: 20%;"></div>
+    <div class="flex flex-col lg:flex-row items-center gap-12 lg:gap-20 max-w-6xl">
+      <div class="reveal order-2 lg:order-1">
+        <div class="hero-image-container">
+          <div class="hero-image-frame"></div>
+          <img src="img/📸.jpg" alt="Lee Heeseung" class="hero-image" loading="eager">
+        </div>
+      </div>
+      <div class="text-center lg:text-left max-w-xl reveal order-1 lg:order-2">
+        <p class="text-sm tracking-[0.3em] uppercase mb-6" style="color: var(--fg-muted);">A New Chapter Begins</p>
+        <h1 class="font-display hero-title mb-8">Evan Lee</h1>
+        <p class="text-lg md:text-xl font-light leading-relaxed mb-4" style="color: var(--fg-muted);">From being part of something bigger to creating his own path, this is where a new story starts.</p>
+        <p class="text-sm italic" style="color: var(--gold-soft);">Not forgetting the past, but growing beyond it.</p>
+      </div>
+    </div>
+    <div class="absolute bottom-12 left-1/2 -translate-x-1/2 scroll-indicator">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" style="color: var(--fg-muted);">
+        <path d="M12 5v14M5 12l7 7 7-7"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about" class="py-32 px-6">
+    <div class="max-w-5xl mx-auto">
+      <div class="grid md:grid-cols-2 gap-16 items-center">
+        <div class="reveal">
+          <div class="about-image-wrapper inline-block">
+            <img src="img/📸 (2).jpg" alt="Lee Heeseung portrait" class="w-full max-w-sm aspect-[3/4] object-cover" loading="lazy">
+          </div>
+        </div>
+        <div class="reveal reveal-delay-2">
+          <p class="text-xs tracking-[0.3em] uppercase mb-4" style="color: var(--gold);">About</p>
+          <h2 class="font-display text-4xl md:text-5xl font-light mb-8">The Artist</h2>
+          <p class="text-lg leading-relaxed mb-6" style="color: var(--fg-muted);">Evan Lee or Lee Heeseung is a performer known for his strong vocals, stage presence, and dedication.</p>
+          <p class="leading-relaxed mb-8" style="color: var(--fg-muted);">Formerly a member of ENHYPEN, he is now beginning a new journey as a solo artist. This new chapter is not about leaving the past behind, but about growing into something more.</p>
+          <div class="p-6 border-l-2" style="border-color: var(--gold); background: rgba(212, 165, 116, 0.03);">
+            <p class="font-display text-xl italic" style="color: var(--fg);">"I'll support every version of you."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Journey -->
+  <section id="journey" class="py-32 px-6 relative">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-20 reveal">
+        <p class="text-xs tracking-[0.3em] uppercase mb-4" style="color: var(--gold);">Journey</p>
+        <h2 class="font-display text-4xl md:text-5xl font-light">Then and Now</h2>
+      </div>
+      <div class="relative">
+        <div class="timeline-line"></div>
+        <div class="space-y-20">
+          <div class="timeline-item reveal">
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+              <div class="md:text-right md:pr-12">
+                <p class="text-xs tracking-[0.2em] uppercase mb-2" style="color: var(--gold);">The Beginning</p>
+                <h3 class="font-display text-2xl mb-4">Where It Started</h3>
+              </div>
+              <div class="relative md:pl-12">
+                <div class="timeline-dot absolute hidden md:block" style="left: -24px; top: 50%; transform: translate(-50%, -50%);"></div>
+                <div class="timeline-dot absolute left-4 top-0 md:hidden"></div>
+                <div class="timeline-card p-6 rounded-sm ml-12 md:ml-0 flex items-start gap-4">
+                  <img src="img/iland.jpg" alt="Trainee days" class="timeline-image rounded-sm flex-shrink-0" loading="lazy">
+                  <p style="color: var(--fg-muted);">Starting as a trainee, he showed passion and determination that stood out from the very beginning.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="timeline-item reveal">
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+              <div class="md:order-2 md:pl-12">
+                <p class="text-xs tracking-[0.2em] uppercase mb-2" style="color: var(--gold);">ENHYPEN Era</p>
+                <h3 class="font-display text-2xl mb-4">Part of Something Bigger</h3>
+              </div>
+              <div class="md:order-1 relative md:pr-12">
+                <div class="timeline-dot absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 hidden md:block"></div>
+                <div class="timeline-card p-6 rounded-sm mr-12 md:mr-0 md:text-right flex items-center gap-4">
+                  <p style="color: var(--fg-muted);" class="md:order-1">As part of ENHYPEN, he became known as an all-rounder — a vocalist, performer, and someone who always gave his best on stage.</p>
+                  <img src="img/hee.jpg" alt="ENHYPEN era" class="timeline-image rounded-sm md:order-2 flex-shrink-0" loading="lazy">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="timeline-item reveal">
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+              <div class="md:text-right md:pr-12">
+                <p class="text-xs tracking-[0.2em] uppercase mb-2" style="color: var(--gold);">The Turning Point</p>
+                <h3 class="font-display text-2xl mb-4">A Different Path</h3>
+              </div>
+              <div class="relative md:pl-12">
+                <div class="timeline-dot absolute hidden md:block" style="left: -24px; top: 50%; transform: translate(-50%, -50%);"></div>
+                <div class="timeline-dot absolute left-4 top-0 md:hidden"></div>
+                <div class="timeline-card p-6 rounded-sm ml-12 md:ml-0 flex items-start gap-4">
+                  <img src="img/Heeseung.jpg" alt="Turning point" class="timeline-image rounded-sm flex-shrink-0" loading="lazy">
+                  <div>
+                    <p class="mb-2" style="color: var(--fg-muted);">Time passes, and so do paths.</p>
+                    <p style="color: var(--fg-muted);">A moment came where he chose to walk on his own.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="timeline-item reveal">
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+              <div class="md:order-2 md:pl-12">
+                <p class="text-xs tracking-[0.2em] uppercase mb-2" style="color: var(--gold);">A New Chapter</p>
+                <h3 class="font-display text-2xl mb-4">Solo Artist</h3>
+              </div>
+              <div class="md:order-1 relative md:pr-12">
+                <div class="timeline-dot absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 hidden md:block"></div>
+                <div class="timeline-card p-6 rounded-sm mr-12 md:mr-0 md:text-right flex items-center gap-4">
+                  <div class="md:order-1">
+                    <p class="mb-2" style="color: var(--fg-muted);">Now, as a solo artist, everything begins again.</p>
+                    <p style="color: var(--fg-muted);">New music, new identity, and a new story waiting to be told.</p>
+                  </div>
+                  <img src="img/📸 (3).jpg" alt="Solo era" class="timeline-image rounded-sm md:order-2 flex-shrink-0" loading="lazy">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Music -->
+  <section id="music" class="py-32 px-6" style="background: linear-gradient(to bottom, transparent, rgba(59, 130, 246, 0.02), transparent);">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-16 reveal">
+        <p class="text-xs tracking-[0.3em] uppercase mb-4" style="color: var(--gold);">Music</p>
+        <h2 class="font-display text-4xl md:text-5xl font-light">The Sound</h2>
+      </div>
+      <div class="grid md:grid-cols-2 gap-8">
+        <div class="music-card p-8 rounded-sm reveal">
+          <div class="flex items-start gap-4 mb-6">
+            <img src="img/240225.jpg" alt="ENHYPEN music" class="w-16 h-16 object-cover rounded-sm border border-[rgba(255,255,255,0.1)]" loading="lazy">
+            <div>
+              <p class="text-xs tracking-[0.2em] uppercase mb-1" style="color: var(--accent);">As ENHYPEN</p>
+              <h3 class="font-display text-xl">Group Era</h3>
+            </div>
+          </div>
+          <p class="mb-6" style="color: var(--fg-muted);">Songs, performances, and moments that introduced him to the world.</p>
+          <div class="pt-6 border-t border-[rgba(255,255,255,0.05)]">
+            <p class="text-sm" style="color: var(--fg-muted);">The foundation of his artistry.</p>
+          </div>
+        </div>
+        <div class="music-card p-8 rounded-sm reveal reveal-delay-2">
+          <div class="flex items-start gap-4 mb-6">
+            <div class="w-16 h-16 rounded-sm border border-[rgba(212,165,116,0.3)] flex items-center justify-center" style="background: linear-gradient(135deg, rgba(212,165,116,0.1) 0%, transparent 100%);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--gold);">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs tracking-[0.2em] uppercase mb-1" style="color: var(--gold);">Solo</p>
+              <h3 class="font-display text-xl">Coming Soon</h3>
+            </div>
+          </div>
+          <p class="mb-6" style="color: var(--fg-muted);">The music that will define his new journey is on its way.</p>
+          <div class="pt-6 border-t border-[rgba(255,255,255,0.05)]">
+            <p class="text-sm" style="color: var(--gold-soft);">A new sound awaits.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery — FIXED -->
+  <section id="gallery" class="py-32 px-6">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-12 reveal">
+        <p class="text-xs tracking-[0.3em] uppercase mb-4" style="color: var(--gold);">Gallery</p>
+        <h2 class="font-display text-4xl md:text-5xl font-light mb-4">Moments</h2>
+        <p class="italic" style="color: var(--fg-muted);">Moments that stay, even as time moves forward.</p>
+      </div>
+
+      <div class="flex justify-center gap-2 mb-12 reveal">
+        <button class="tab-btn active rounded-sm" data-tab="all">All</button>
+        <button class="tab-btn rounded-sm" data-tab="enhypen">ENHYPEN Era</button>
+        <button class="tab-btn rounded-sm" data-tab="solo">Solo Era</button>
+      </div>
+
+      <div id="gallery-grid" class="gallery-grid"></div>
+
+      <p class="text-center mt-12 text-sm italic reveal" style="color: var(--fg-muted);">"Every era tells a different story."</p>
+    </div>
+  </section>
+
+  <!-- My Thoughts -->
+  <section class="py-32 px-6 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-30">
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full" style="background: radial-gradient(circle, var(--glow) 0%, transparent 70%);"></div>
+    </div>
+    <div class="max-w-2xl mx-auto text-center relative reveal">
+      <p class="text-xs tracking-[0.3em] uppercase mb-4" style="color: var(--gold);">My Thoughts</p>
+      <span class="quote-mark">"</span>
+      <p class="font-display text-2xl md:text-3xl font-light leading-relaxed mb-6 -mt-12">I knew him as part of a group, but I stayed because of who he is.</p>
+      <p class="text-lg mb-6" style="color: var(--fg-muted);">Seeing him start again feels both unfamiliar and exciting. It's not the same, but maybe that's the point.</p>
+      <p class="text-lg italic" style="color: var(--gold-soft);">I'll be here — for every stage, every song, and every version of him.</p>
+    </div>
+  </section>
+
+  <!-- Instagram -->
+  <section id="instagram" class="py-24 px-6">
+    <div class="max-w-xl mx-auto text-center reveal">
+      <div class="p-8 border border-[rgba(255,255,255,0.08)] rounded-sm" style="background: var(--card);">
+        <svg class="mx-auto mb-6" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" style="color: var(--fg-muted);">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+        </svg>
+        <p class="mb-2" style="color: var(--fg-muted);">A new beginning, one post at a time.</p>
+        <p class="text-sm mb-8" style="color: var(--fg-muted);">This is where his story continues now.</p>
+        <a href="https://www.instagram.com/h_evva_n/" class="btn-primary inline-block rounded-sm">Follow on Instagram</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Letter -->
+  <section id="letter" class="py-32 px-6">
+    <div class="max-w-2xl mx-auto">
+      <div class="text-center mb-12 reveal">
+        <p class="text-xs tracking-[0.3em] uppercase mb-4" style="color: var(--gold);">Letter</p>
+        <h2 class="font-display text-4xl md:text-5xl font-light">To Evan</h2>
+      </div>
+      <div class="letter-paper p-8 md:p-12 rounded-sm reveal">
+        <p class="font-display text-lg md:text-xl leading-relaxed mb-6" style="color: var(--fg);">You've already come so far, and yet this is just the beginning.</p>
+        <p class="leading-relaxed mb-6" style="color: var(--fg-muted);">It might be a different path now, but I hope you walk it with confidence.</p>
+        <p class="leading-relaxed mb-8" style="color: var(--fg-muted);">No matter where this journey leads, I'll always be cheering for you.</p>
+        <p class="text-right italic" style="color: var(--gold-soft);">— With support, always</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fun Facts -->
+  <section class="py-24 px-6">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-12 reveal">
+        <p class="text-xs tracking-[0.3em] uppercase mb-4" style="color: var(--gold);">Fun Facts</p>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="p-6 border border-[rgba(255,255,255,0.08)] rounded-sm text-center reveal reveal-delay-1 hover:border-[rgba(212,165,116,0.3)] transition-colors">
+          <p class="font-display text-lg mb-2" style="color: var(--gold);">Ace</p>
+          <p class="text-sm" style="color: var(--fg-muted);">All-rounder in his group era</p>
+        </div>
+        <div class="p-6 border border-[rgba(255,255,255,0.08)] rounded-sm text-center reveal reveal-delay-2 hover:border-[rgba(212,165,116,0.3)] transition-colors">
+          <p class="font-display text-lg mb-2" style="color: var(--gold);">Vocals</p>
+          <p class="text-sm" style="color: var(--fg-muted);">Strong vocal ability</p>
+        </div>
+        <div class="p-6 border border-[rgba(255,255,255,0.08)] rounded-sm text-center reveal reveal-delay-3 hover:border-[rgba(212,165,116,0.3)] transition-colors">
+          <p class="font-display text-lg mb-2" style="color: var(--gold);">Stage</p>
+          <p class="text-sm" style="color: var(--fg-muted);">Charismatic performer</p>
+        </div>
+        <div class="p-6 border border-[rgba(255,255,255,0.08)] rounded-sm text-center reveal reveal-delay-4 hover:border-[rgba(212,165,116,0.3)] transition-colors">
+          <p class="font-display text-lg mb-2" style="color: var(--gold);">Growth</p>
+          <p class="text-sm" style="color: var(--fg-muted);">Always evolving</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Updates -->
+  <section class="py-24 px-6">
+    <div class="max-w-xl mx-auto text-center reveal">
+      <div class="p-8 border border-[rgba(59,130,246,0.2)] rounded-sm" style="background: linear-gradient(135deg, rgba(59,130,246,0.05) 0%, transparent 100%);">
+        <p class="text-xs tracking-[0.3em] uppercase mb-4" style="color: var(--accent);">Updates</p>
+        <p class="font-display text-xl mb-2">A new journey has begun.</p>
+        <p class="text-sm" style="color: var(--fg-muted);">More to come, soon.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-16 px-6 border-t border-[rgba(255,255,255,0.05)]">
+    <div class="max-w-4xl mx-auto text-center">
+      <p class="font-display text-xl mb-4 italic" style="color: var(--fg);">Not just an idol, but someone who inspires.</p>
+      <p class="text-sm" style="color: var(--fg-muted);">— made with support</p>
+      <div class="mt-8 pt-8 border-t border-[rgba(255,255,255,0.05)]">
+        <p class="text-xs" style="color: var(--fg-muted);">Evan Lee Fanpage 2026</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* Gallery data — semua gambar pakai crop portrait 3:4 supaya seragam */
+    const galleryData = [
+      { id: 1, era: 'enhypen', src: 'img/7.jpg' },
+      { id: 2, era: 'enhypen', src: 'img/Enhypen.jpg' },
+      { id: 3, era: 'enhypen', src: 'img/240225.jpg' },
+      { id: 4, era: 'solo', src: 'img/📸.jpg' },
+      { id: 5, era: 'solo', src: 'img/📸 (3).jpg' },
+      { id: 6, era: 'enhypen', src: 'img/sev.jpg' },
+      { id: 7, era: 'solo', src: 'img/📸 (2).jpg' },
+      { id: 8, era: 'solo', src: 'img/📸 (1).jpg' },
+      { id: 9, era: 'enhypen', src: 'img/231013.jpg' },
+      { id: 10, era: 'enhypen', src: 'img/250905.jpg' },
+      { id: 11, era: 'enhypen', src: 'img/251128.jpg' },
+    ];
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const galleryGrid  = document.getElementById('gallery-grid');
+      const tabButtons   = document.querySelectorAll('.tab-btn');
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu   = document.getElementById('mobile-menu');
+      const particlesEl  = document.getElementById('particles');
+      const modal        = document.getElementById('modal');
+      const modalImage   = document.getElementById('modal-image');
+      const modalClose   = document.querySelector('.modal-close');
+
+      /* ---- Gallery ---- */
+      function renderGallery(filter) {
+        if (!galleryGrid) return;
+        const items = filter === 'all'
+          ? galleryData
+          : galleryData.filter(d => d.era === filter);
+
+        galleryGrid.innerHTML = items.map((item, i) => `
+          <div class="gallery-item reveal reveal-delay-${(i % 6) + 1} cursor-pointer"
+               data-src="${item.src}" tabindex="0" role="button"
+               aria-label="View ${item.title}">
+            <img src="${item.src}" alt="${item.title}" class="gallery-image" loading="lazy">
+            <div class="gallery-caption">
+              <p class="text-xs tracking-[0.2em] uppercase mb-1"
+                 style="color:${item.era === 'enhypen' ? 'var(--accent-soft)' : 'var(--gold-soft)'};">
+                 ${item.era === 'enhypen' ? 'ENHYPEN' : 'Solo'}
+              </p>
+              <p class="font-display text-lg">${item.title}</p>
+              <p class="text-sm mt-1" style="color:var(--fg-muted);">${item.desc}</p>
+            </div>
+          </div>
+        `).join('');
+
+        /* click / keyboard untuk buka modal */
+        galleryGrid.querySelectorAll('.gallery-item').forEach(el => {
+          const open = () => openModal(el.dataset.src);
+          el.addEventListener('click', open);
+          el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+        });
+
+        observeReveal();
+      }
+
+      /* ---- Modal ---- */
+      function openModal(src) {
+        if (!modal || !modalImage) return;
+        modalImage.src = src;
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeModal() {
+        if (!modal) return;
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+      if (modalClose) modalClose.addEventListener('click', closeModal);
+      if (modal) modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+      /* ---- Tabs ---- */
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderGallery(btn.dataset.tab);
+        });
+      });
+
+      /* ---- Mobile menu ---- */
+      if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+      }
+
+      /* ---- Scroll reveal ---- */
+      function observeReveal() {
+        const obs = new IntersectionObserver(entries => {
+          entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+        }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+        document.querySelectorAll('.reveal:not(.visible)').forEach(el => obs.observe(el));
+      }
+
+      /* ---- Particles ---- */
+      (function createParticles() {
+        if (!particlesEl) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        for (let i = 0; i < 15; i++) {
+          const p = document.createElement('div');
+          p.className = 'particle';
+          p.style.left = Math.random() * 100 + '%';
+          p.style.animationDelay = (Math.random() * 20) + 's';
+          p.style.animationDuration = (20 + Math.random() * 10) + 's';
+          particlesEl.appendChild(p);
+        }
+      })();
+
+      /* ---- Smooth scroll ---- */
+      document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener('click', e => {
+          e.preventDefault();
+          const t = document.querySelector(a.getAttribute('href'));
+          if (t) t.scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      /* ---- Init ---- */
+      renderGallery('all');
+      observeReveal();
+      setTimeout(() => {
+        document.querySelectorAll('#home .reveal').forEach(el => el.classList.add('visible'));
+      }, 200);
+    });
+  </script>
+</body>
+</html>
